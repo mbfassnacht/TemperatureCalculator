@@ -5,12 +5,47 @@
   z-index: 11;
   width: 130px;
   height: 500px;
-  background: url('../assets/images/thermometer-clean.png');
   color: white;
   font-family: Coda, sans-serif;
   font-size: 35px;
   visibility: hidden;
   pointer-events: none;
+
+  /* Glass tube, with a short tick every 2º and a long one every 10º. The
+     ticks start level with the bottom of the mercury column (0 ºC) and span
+     its full height (100 ºC). */
+  &::before {
+    position: absolute;
+    top: 4px;
+    bottom: 70px;
+    left: 32px;
+    z-index: -1;
+    box-sizing: border-box;
+    width: 66px;
+    border-radius: 33px 33px 0 0;
+    background:
+      repeating-linear-gradient(to top, #111 0 2px, transparent 2px 34.2px) left 0 bottom 41px /
+        30px 344px no-repeat,
+      repeating-linear-gradient(to top, #111 0 1.5px, transparent 1.5px 6.84px) left 0 bottom 41px /
+        18px 344px no-repeat,
+      #fff;
+    content: '';
+  }
+
+  /* Bulb. */
+  &::after {
+    position: absolute;
+    bottom: 14px;
+    left: 13px;
+    z-index: -1;
+    box-sizing: border-box;
+    width: 104px;
+    height: 104px;
+    border: 6px solid #fff;
+    border-radius: 50%;
+    background-color: #ff0303;
+    content: '';
+  }
 
   .mercury {
     position: absolute;
@@ -36,5 +71,15 @@
     left: 64%;
     font-size: 15px;
     text-align: center;
+  }
+}
+
+@media (width <= 720px) {
+  .ui-thermometer {
+    /* Offsets are halved by the zoom below; this clears the time bar. */
+    right: 16px;
+    bottom: 210px;
+    /* Scales the whole thermometer; transform is taken by the slide animation. */
+    zoom: 0.5;
   }
 }

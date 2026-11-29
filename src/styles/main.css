@@ -5,6 +5,7 @@
 @import './simulation.css';
 @import './control-panel.css';
 @import './thermometer.css';
+@import './time-bar.css';
 
 html,
 body {
@@ -20,6 +21,14 @@ body {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+/* Holds the current section; faded by the app when the route changes. */
+.stage {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .generic-button {
@@ -44,5 +53,30 @@ body {
   &:disabled {
     opacity: 0.6;
     cursor: auto;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.language-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  /* Above the sections, below the graph overlay. */
+  z-index: 15;
+  padding: 6px 10px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background-color: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-family: Coda, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.6;
   }
 }

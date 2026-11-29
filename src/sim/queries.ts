@@ -1,4 +1,4 @@
-import type { Axis, Simulation } from './types';
+import { PLANE_AXES, type Axis, type Simulation } from './types';
 
 /** Temperature at a point and time, interpolating linearly between stored frames. */
 export function temperatureAt(sim: Simulation, x: number, y: number, z: number, t: number): number {
@@ -21,36 +21,34 @@ export function maxSeries(sim: Simulation): number[] {
   return sim.times.map((_, frame) => sim.maxOfFrame(frame));
 }
 
-export interface PlaneSlice {
-  labels: string[];
-  temperatures: number[];
-}
-
 /**
- * Temperatures on the grid points of the plane `axis = coordinate` at time `t`.
- * Empty when the plane does not cut the body.
+ * Temperatures on the plane `axis = coordinate` at time `t`, sampled on a
+ * `columns` × `rows` raster covering the body's bounds. Rows run top to bottom
+ * (highest vertical coordinate first); see `PLANE_AXES` for the orientation.
+ * Samples outside the body are NaN.
  */
-export function planeSlice(sim: Simulation, axis: Axis, coordinate: number, t: number): PlaneSlice {
-  const slice: PlaneSlice = { labels: [], temperatures: [] };
-  const [min, max] = sim.bounds[axis];
-  if (coordinate < min || coordinate > max) return slice;
-
-  const [u, v] = (['x', 'y', 'z'] as const).filter((a) => a !== axis) as [Axis, Axis];
+export function rasterizePlane(
+  sim: Simulation,
+  axis: Axis,
+  coordinate: number,
+  t: number,
+  columns: number,
+  rows: number,
+): Float32Array {
+  const [horizontal, vertical] = PLANE_AXES[axis];
+  const [hMin, hMax] = sim.bounds[horizontal];
+  const [vMin, vMax] = sim.bounds[vertical];
+  const raster = new Float32Array(columns * rows);
   const point = { x: 0, y: 0, z: 0 };
   point[axis] = coordinate;
-  for (const a of gridValues(sim, u)) {
-    for (const b of gridValues(sim, v)) {
-      point[u] = a;
-      point[v] = b;
-      slice.labels.push(`(${point.x}, ${point.y}, ${point.z})`);
-      slice.temperatures.push(temperatureAt(sim, point.x, point.y, point.z, t));
+  for (let row = 0; row < rows; row++) {
+    point[vertical] = vMax - ((row + 0.5) / rows) * (vMax - vMin);
+    for (let column = 0; column < columns; column++) {
+      point[horizontal] = hMin + ((column + 0.5) / columns) * (hMax - hMin);
+      raster[row * columns + column] = sim.contains(point.x, point.y, point.z)
+        ? temperatureAt(sim, point.x, point.y, point.z, t)
+        : NaN;
     }
   }
-  return slice;
-}
-
-function gridValues(sim: Simulation, axis: Axis): number[] {
-  const [min, max] = sim.bounds[axis];
-  const count = Math.round((max - min) / sim.step);
-  return Array.from({ length: count + 1 }, (_, i) => min + i * sim.step);
+  return raster;
 }

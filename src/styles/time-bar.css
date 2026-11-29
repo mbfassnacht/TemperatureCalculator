@@ -1,0 +1,79 @@
+.ui-time-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  box-sizing: border-box;
+  /* Leaves room for the thermometer on the right. */
+  width: min(620px, 100% - 340px);
+  padding: 10px 16px;
+  border-radius: 15px;
+  background-color: rgb(41 41 41 / 86%);
+  color: #e5c100;
+  font-family: Coda, sans-serif;
+  font-size: 14px;
+  transform: translateX(-50%);
+
+  .play-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background-color: transparent;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.6;
+    }
+
+    &::before {
+      content: '▶';
+    }
+
+    &.playing::before {
+      content: '❚❚';
+    }
+  }
+
+  .time-slider {
+    flex: 1;
+    min-width: 120px;
+    accent-color: #e5c100;
+  }
+
+  .time-value {
+    min-width: 70px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .legend-scale {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+  }
+}
+
+@media (width <= 720px) {
+  .ui-time-bar {
+    bottom: 10px;
+    width: calc(100% - 16px);
+  }
+}

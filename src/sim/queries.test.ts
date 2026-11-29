@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { solveBar } from './bar';
 import { solveCylinder } from './cylinder';
-import { maxSeries, planeSlice, pointSeries, temperatureAt } from './queries';
+import { maxSeries, pointSeries, rasterizePlane, temperatureAt } from './queries';
 import { FRAME_COUNT } from './types';
 
 const bar = solveBar({ initialTemp: 100, ambientTemp: 25, diffusivity: 1, finalTime: 0.4 });
@@ -41,24 +41,43 @@ describe('series', () => {
   });
 });
 
-describe('planeSlice', () => {
-  it('covers every grid point of the plane', () => {
-    const slice = planeSlice(bar, 'x', 5, 0);
-    expect(slice.temperatures).toHaveLength(5 * 11); // y nodes × z nodes
-    expect(slice.labels[0]).toBe('(5, 0, 0)');
-    expect(slice.labels.at(-1)).toBe('(5, 2, 5)');
-    expect(Math.max(...slice.temperatures)).toBe(100);
-    expect(Math.min(...slice.temperatures)).toBe(25);
+describe('rasterizePlane', () => {
+  it('samples the plane with the vertical axis pointing up', () => {
+    // Plane x = 5 of the bar: z horizontal (0..5), y vertical (0..2).
+    const raster = rasterizePlane(bar, 'x', 5, 0, 10, 4);
+    expect(raster).toHaveLength(40);
+    expect(raster[1 * 10 + 5]).toBe(100); // (z 2.75, y 1.25): interior
+    expect(Array.from(raster).every((value) => value >= 25 && value <= 100)).toBe(true);
+    // Top-left sample is (z 0.25, y 1.75), half a cell from two cold faces.
+    expect(raster[0]).toBeCloseTo(bar.sample(0, 5, 1.75, 0.25), 5);
   });
 
-  it('works for the cylinder, with ambient outside the wall', () => {
-    const slice = planeSlice(cup, 'y', 5, 0);
-    expect(slice.temperatures).toHaveLength(17 * 17);
-    expect(slice.temperatures[0]).toBe(25); // corner (-4, 5, -4) is outside
-    expect(slice.temperatures[8 * 17 + 8]).toBe(80); // axis
+  it('marks samples outside the body as NaN', () => {
+    const raster = rasterizePlane(cup, 'y', 5, 0, 16, 16);
+    expect(raster[0]).toBeNaN(); // corner of the bounding square
+    expect(raster[8 * 16 + 8]).toBe(80); // near the axis
+  });
+});
+
+describe('crossSection', () => {
+  it('is the full face for the bar', () => {
+    expect(bar.crossSection('y', 1)).toEqual({
+      kind: 'rect',
+      horizontal: [0, 10],
+      vertical: [0, 5],
+    });
+    expect(bar.crossSection('y', 3)).toBeUndefined();
   });
 
-  it('is empty when the plane misses the body', () => {
-    expect(planeSlice(bar, 'y', 3, 0).temperatures).toEqual([]);
+  it('is a disc or a chord-wide rectangle for the cylinder', () => {
+    expect(cup.crossSection('y', 5)).toEqual({ kind: 'disc', radius: 4 });
+    expect(cup.crossSection('x', 0)).toEqual({
+      kind: 'rect',
+      horizontal: [-4, 4],
+      vertical: [0, 10],
+    });
+    const offCentre = cup.crossSection('z', 2);
+    expect(offCentre?.kind === 'rect' && offCentre.horizontal[1]).toBeCloseTo(Math.sqrt(12));
+    expect(cup.crossSection('x', 4.5)).toBeUndefined();
   });
 });

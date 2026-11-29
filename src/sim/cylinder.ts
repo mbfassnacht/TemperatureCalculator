@@ -69,6 +69,9 @@ export function solveCylinder(
     frames.push(Float32Array.from(current));
   }
 
+  const contains = (x: number, y: number, z: number) =>
+    Math.hypot(x, z) <= size.radius && y >= 0 && y <= size.height;
+
   return {
     params,
     bounds: {
@@ -78,9 +81,20 @@ export function solveCylinder(
     },
     step: h,
     times: frameTimes(finalTime),
+    contains,
+    crossSection(axis, coordinate) {
+      if (axis === 'y') {
+        if (coordinate < 0 || coordinate > size.height) return undefined;
+        return { kind: 'disc', radius: size.radius };
+      }
+      if (Math.abs(coordinate) > size.radius) return undefined;
+      // A vertical cut through a cylinder is a rectangle as wide as the chord.
+      const halfChord = Math.sqrt(size.radius ** 2 - coordinate ** 2);
+      return { kind: 'rect', horizontal: [-halfChord, halfChord], vertical: [0, size.height] };
+    },
     sample(frame, x, y, z) {
+      if (!contains(x, y, z)) return ambientTemp;
       const r = Math.hypot(x, z);
-      if (r > size.radius || y < 0 || y > size.height) return ambientTemp;
       const data = frames[frame]!;
       const [i, fr] = cell(r / h, nr);
       const [j, fy] = cell(y / h, ny);
