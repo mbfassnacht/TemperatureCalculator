@@ -1,0 +1,40 @@
+.ui-thermometer {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 11;
+  width: 130px;
+  height: 500px;
+  background: url('../assets/images/thermometer-clean.png');
+  color: white;
+  font-family: Coda, sans-serif;
+  font-size: 35px;
+  visibility: hidden;
+  pointer-events: none;
+
+  .mercury {
+    position: absolute;
+    bottom: 112px;
+    left: 44px;
+    width: 41px;
+    border-top-left-radius: 1em;
+    border-top-right-radius: 1em;
+    background-color: #ff0303;
+  }
+
+  .degrees {
+    position: relative;
+    top: 420px;
+    font-family: courier, monospace;
+    font-size: 30px;
+    text-align: center;
+  }
+
+  .messure {
+    position: absolute;
+    bottom: 69px;
+    left: 64%;
+    font-size: 15px;
+    text-align: center;
+  }
+}
