@@ -1,5 +1,6 @@
 import {
   FRAME_COUNT,
+  PLANE_AXES,
   GRID_STEP,
   cell,
   frameTimes,
@@ -69,13 +70,22 @@ export function solveBar(
     frames.push(Float32Array.from(current));
   }
 
+  const contains = (x: number, y: number, z: number) =>
+    x >= 0 && x <= size.x && y >= 0 && y <= size.y && z >= 0 && z <= size.z;
+
   return {
     params,
     bounds: { x: [0, size.x], y: [0, size.y], z: [0, size.z] },
     step: h,
     times: frameTimes(finalTime),
+    contains,
+    crossSection(axis, coordinate) {
+      if (coordinate < 0 || coordinate > size[axis]) return undefined;
+      const [horizontal, vertical] = PLANE_AXES[axis];
+      return { kind: 'rect', horizontal: [0, size[horizontal]], vertical: [0, size[vertical]] };
+    },
     sample(frame, x, y, z) {
-      if (x < 0 || x > size.x || y < 0 || y > size.y || z < 0 || z > size.z) return ambientTemp;
+      if (!contains(x, y, z)) return ambientTemp;
       const data = frames[frame]!;
       const [i, fx] = cell(x / h, nx);
       const [j, fy] = cell(y / h, ny);

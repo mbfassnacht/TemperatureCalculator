@@ -13,6 +13,25 @@ export type Axis = 'x' | 'y' | 'z';
 
 export type Bounds = Record<Axis, readonly [min: number, max: number]>;
 
+/**
+ * Axes drawn horizontally and vertically when looking at a plane of constant
+ * x, y or z. Chosen so that height (y) is vertical whenever it is in the plane.
+ */
+export const PLANE_AXES: Record<Axis, readonly [horizontal: Axis, vertical: Axis]> = {
+  x: ['z', 'y'],
+  y: ['x', 'z'],
+  z: ['x', 'y'],
+};
+
+export type CrossSection =
+  | {
+      kind: 'rect';
+      horizontal: readonly [min: number, max: number];
+      vertical: readonly [min: number, max: number];
+    }
+  /** A disc centred on the origin of the plane. */
+  | { kind: 'disc'; radius: number };
+
 export interface Simulation {
   readonly params: SimParams;
   /** Physical extent of the body. */
@@ -21,6 +40,13 @@ export interface Simulation {
   readonly step: number;
   /** Time of each stored frame, from 0 to `params.finalTime`. */
   readonly times: readonly number[];
+  /** Whether a point lies inside the body (boundary included). */
+  contains(x: number, y: number, z: number): boolean;
+  /**
+   * Extent of the body on the plane `axis = coordinate`, in that plane's own
+   * axes (see `PLANE_AXES`). Undefined when the plane misses the body.
+   */
+  crossSection(axis: Axis, coordinate: number): CrossSection | undefined;
   /**
    * Temperature at a point for a stored frame, linearly interpolated between
    * grid nodes. Points outside the body are at ambient temperature.

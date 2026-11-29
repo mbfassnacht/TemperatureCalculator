@@ -2,8 +2,6 @@
   width: 100%;
   height: 100%;
   background-color: #000;
-  visibility: hidden;
-  opacity: 0;
 
   .simulation-title {
     position: absolute;
@@ -12,7 +10,7 @@
     width: 100%;
     color: white;
     font-family: Calligraffitti, cursive;
-    font-size: 80px;
+    font-size: clamp(34px, 7vw, 80px);
     font-weight: 500;
     line-height: 26.4px;
     text-align: center;
@@ -23,7 +21,7 @@
   .simulation-title-name {
     color: #e5c100;
     font-family: Coda, sans-serif;
-    font-size: 50px;
+    font-size: clamp(22px, 4.5vw, 50px);
     text-shadow: 3px 1px 30px rgb(150 150 39);
   }
 
@@ -39,7 +37,8 @@
   .graph-title {
     color: #e5c100;
     font-family: Coda, sans-serif;
-    font-size: 40px;
+    margin-inline: 70px;
+    font-size: clamp(20px, 3.5vw, 40px);
     text-align: center;
     text-shadow: 3px 1px 30px #969627;
   }
@@ -52,12 +51,30 @@
     height: 50px;
     padding: 0;
     border: 0;
-    background: url('../assets/images/close-icon.png') center / contain no-repeat;
+    background: none;
     cursor: pointer;
     transition: opacity 0.2s;
 
     &:hover {
       opacity: 0.6;
+    }
+
+    /* The two strokes of the cross. */
+    &::before,
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 56px;
+      height: 6px;
+      background-color: #fff;
+      content: '';
+      translate: -50% -50%;
+      rotate: 45deg;
+    }
+
+    &::after {
+      rotate: -45deg;
     }
   }
 
@@ -68,6 +85,39 @@
     height: 50%;
     margin: auto;
     background-color: white;
+  }
+
+  .chart-holder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .heat-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Opens the control panel drawer; only needed on small screens. */
+  .panel-toggle {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 12;
+    display: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #fff;
+    border-radius: 10px;
+    background-color: rgb(0 0 0 / 60%);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+
+    &::before {
+      content: '☰';
+    }
   }
 }
 
@@ -80,5 +130,26 @@
 
   canvas {
     display: block;
+  }
+}
+
+@media (width <= 720px) {
+  .section-simulation {
+    .simulation-title {
+      top: 64px;
+    }
+
+    .panel-toggle {
+      display: block;
+    }
+
+    .graph-chart {
+      width: 94%;
+      height: 60%;
+    }
+  }
+
+  .ui-canvas-container {
+    left: 0;
   }
 }
